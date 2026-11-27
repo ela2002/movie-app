@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      // à l'inscription : on ne peut pas se mettre admin soi-même
+      allow create: if isSignedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'user'
+                    && request.resource.data.disabled == false;
+      // l'utilisateur modifie son profil sauf role et disabled, l'admin peut tout modifier
+      allow update: if isAdmin() || (request.auth.uid == uid &&
+                    !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'disabled']));
+    }
+
+    match /movies/{movieId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

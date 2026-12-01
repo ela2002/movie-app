@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
+import { provideRouter } from '@angular/router';
 
-import { TabsPageModule } from './tabs.module';
 import { TabsPage } from './tabs.page';
 
 describe('TabsPage', () => {
@@ -9,12 +8,8 @@ describe('TabsPage', () => {
   let fixture: ComponentFixture<TabsPage>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TabsPageModule, RouterModule.forRoot([])],
-    }).compileComponents();
-  });
-
-  beforeEach(() => {
+    // ion-tabs a besoin du routeur
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(TabsPage);
     component = fixture.componentInstance;
     fixture.detectChanges();

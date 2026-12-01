@@ -2,7 +2,12 @@
   <ion-toolbar color="primary">
     <ion-title>Films</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="logout()">
+      @if (isAdmin()) {
+        <ion-button routerLink="/admin" aria-label="Administration">
+          <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+        </ion-button>
+      }
+      <ion-button (click)="logout()" aria-label="Déconnexion">
         <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
       </ion-button>
     </ion-buttons>

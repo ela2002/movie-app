@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonContent,
   IonHeader,
@@ -13,8 +14,18 @@ import {
   IonButton,
   IonSpinner,
   IonNote,
+  IonLabel,
+  IonInput,
+  IonTextarea,
+  IonSelect,
+  IonSelectOption,
+  IonChip,
+  IonIcon,
+  IonText,
   ToastController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { closeCircle } from 'ionicons/icons';
 import { Tmdb } from '../services/tmdb';
 import { Movies } from '../services/movies';
 import { Firebase } from '../services/firebase';
@@ -25,6 +36,8 @@ import { Movie } from '../models/movie.model';
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   imports: [
+    ReactiveFormsModule,
+    FormsModule,
     IonContent,
     IonHeader,
     IonTitle,
@@ -38,17 +51,101 @@ import { Movie } from '../models/movie.model';
     IonButton,
     IonSpinner,
     IonNote,
+    IonLabel,
+    IonInput,
+    IonTextarea,
+    IonSelect,
+    IonSelectOption,
+    IonChip,
+    IonIcon,
+    IonText,
   ],
 })
-export class AdminPage {
-  // signal : sa valeur change à la fin d'appels asynchrones (voir register.page.ts)
+export class AdminPage implements OnInit {
+  // signals : leur valeur change à la fin d'appels asynchrones (voir CLAUDE.md)
   importing = signal(false);
+  saving = signal(false);
+  genresList = signal<string[]>([]);
+
+  // formulaire d'ajout d'un film (Reactive Form, comme add-course du TP2)
+  movieForm: FormGroup = new FormGroup({
+    title: new FormControl('', Validators.required),
+    year: new FormControl(null, [Validators.required, Validators.min(1888), Validators.max(2100)]),
+    genres: new FormControl<string[]>([], Validators.required), // un tableau vide est refusé par required
+    posterPath: new FormControl(''),
+    overview: new FormControl(''),
+  });
+  // acteurs : ajoutés un par un sous forme de chips (comme les mots-clés du TP2)
+  inputActor: string = '';
+  tabActors: string[] = [];
+
   private tmdbService = inject(Tmdb);
   private movieService = inject(Movies);
   private firebase = inject(Firebase);
   private toastCtrl = inject(ToastController);
 
-  constructor() {}
+  constructor() {
+    addIcons({ closeCircle });
+  }
+
+  ngOnInit() {
+    // liste des genres pour la liste déroulante du formulaire
+    this.tmdbService.getGenres().subscribe((data) => {
+      this.genresList.set(data.genres.map((g: any) => g.name));
+    });
+  }
+
+  addActor(event?: Event) {
+    // Entrée dans un champ d'un formulaire valide envoie le formulaire (comportement du navigateur) :
+    // preventDefault l'empêche, sinon le film serait enregistré avant d'avoir fini la liste des acteurs
+    event?.preventDefault();
+    let name = this.inputActor.trim();
+    if (name == '') {
+      return;
+    }
+    if (this.tabActors.length >= 5) {
+      // même règle que l'import : on garde 5 acteurs principaux
+      this.presentToast('5 acteurs maximum', 'danger');
+    } else if (this.tabActors.indexOf(name) != -1) {
+      this.presentToast('Acteur déjà ajouté', 'danger');
+    } else {
+      this.tabActors = [...this.tabActors, name];
+    }
+    this.inputActor = '';
+  }
+
+  deleteActor(i: number) {
+    this.tabActors = this.tabActors.filter((a, index) => index != i);
+  }
+
+  async submitHandler() {
+    if (this.tabActors.length == 0) {
+      this.presentToast('Ajoutez au moins un acteur', 'danger');
+      return;
+    }
+    let f = this.movieForm.value;
+    let movie = new Movie(
+      '', // l'id sera généré par Firestore
+      0, // pas d'id TMDB : film ajouté à la main
+      f.title.trim(),
+      Number(f.year), // l'ion-input de type number renvoie une chaîne
+      f.posterPath.trim(),
+      f.overview.trim(),
+      f.genres,
+      this.tabActors,
+      this.firebase.auth.currentUser!.uid,
+    );
+    this.saving.set(true);
+    try {
+      await this.movieService.createMovie(movie);
+      this.presentToast(`${movie.title} ajouté`, 'success');
+      this.movieForm.reset({ title: '', year: null, genres: [], posterPath: '', overview: '' });
+      this.tabActors = [];
+    } catch (error) {
+      this.presentToast("Erreur : ajout réservé à l'admin", 'danger');
+    }
+    this.saving.set(false);
+  }
 
   importMovies() {
     this.importing.set(true);

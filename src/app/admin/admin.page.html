@@ -25,6 +25,72 @@
       </ion-card-content>
     </ion-card>
 
+    <form [formGroup]="movieForm" (ngSubmit)="submitHandler()">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Ajouter un film</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-label>Titre</ion-label>
+          <ion-input formControlName="title"></ion-input>
+          @if (movieForm.get('title')?.invalid && movieForm.get('title')?.dirty) {
+            <ion-text color="danger">Le titre est obligatoire</ion-text>
+          }
+
+          <ion-label>Année de sortie</ion-label>
+          <ion-input type="number" formControlName="year"></ion-input>
+          @if (movieForm.get('year')?.invalid && movieForm.get('year')?.dirty) {
+            <ion-text color="danger">Année entre 1888 et 2100</ion-text>
+          }
+
+          <!-- multiple : on peut cocher plusieurs genres -->
+          <ion-select
+            label="Genres"
+            formControlName="genres"
+            [multiple]="true"
+            placeholder="Choisir"
+            cancelText="Annuler"
+            okText="OK"
+          >
+            @for (genre of genresList(); track genre) {
+              <ion-select-option [value]="genre">{{ genre }}</ion-select-option>
+            }
+          </ion-select>
+
+          <ion-label>Acteurs principaux (5 max)</ion-label>
+          <div class="actor-input">
+            <ion-input
+              [(ngModel)]="inputActor"
+              [ngModelOptions]="{ standalone: true }"
+              (keydown.enter)="addActor($event)"
+              placeholder="Nom de l'acteur"
+            ></ion-input>
+            <ion-button (click)="addActor()" fill="outline" size="small">Ajouter</ion-button>
+          </div>
+          @for (actor of tabActors; track $index) {
+            <ion-chip (click)="deleteActor($index)" color="secondary">
+              {{ actor }}
+              <ion-icon name="close-circle"></ion-icon>
+            </ion-chip>
+          }
+
+          <ion-label>URL de l'affiche (optionnel)</ion-label>
+          <ion-input type="url" formControlName="posterPath" placeholder="https://..."></ion-input>
+
+          <ion-label>Résumé (optionnel)</ion-label>
+          <ion-textarea formControlName="overview" [autoGrow]="true"></ion-textarea>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button type="submit" expand="block" [disabled]="movieForm.invalid || saving()">
+        @if (saving()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Ajouter le film
+        }
+      </ion-button>
+    </form>
+
     <!-- mention obligatoire demandée par les conditions d'utilisation de TMDB -->
     <ion-note>
       Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.

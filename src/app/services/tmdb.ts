@@ -7,14 +7,29 @@ export class Tmdb {
   private http = inject(HttpClient);
   private apiUrl = 'https://api.themoviedb.org/3';
 
-  // TMDB ne stocke que le chemin de l'affiche ("/abc.jpg") : on ajoute l'adresse du serveur d'images
+  // TMDB ne stocke que le chemin de l'affiche ("/abc.jpg") : on ajoute l'adresse du serveur d'images.
+  // Un film ajouté à la main par l'admin peut avoir une URL complète : on la garde telle quelle
   getPosterUrl(posterPath: string, size: string = 'w342') {
-    return posterPath ? `https://image.tmdb.org/t/p/${size}${posterPath}` : '';
+    if (!posterPath) {
+      return '';
+    }
+    if (posterPath.startsWith('http')) {
+      return posterPath;
+    }
+    return `https://image.tmdb.org/t/p/${size}${posterPath}`;
   }
 
   // une page de 20 films populaires (genres donnés seulement par leurs ids)
   getPopularMovies() {
     return this.http.get<any>(`${this.apiUrl}/movie/popular`, {
+      params: { api_key: environment.tmdbApiKey, language: 'fr-FR' },
+    });
+  }
+
+  // liste officielle des genres TMDB (en français) : l'admin choisit dedans au lieu de les taper,
+  // pour garder exactement les mêmes noms que les films importés (important pour le filtre et le matching)
+  getGenres() {
+    return this.http.get<any>(`${this.apiUrl}/genre/movie/list`, {
       params: { api_key: environment.tmdbApiKey, language: 'fr-FR' },
     });
   }

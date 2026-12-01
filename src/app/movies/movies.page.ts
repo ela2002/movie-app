@@ -19,7 +19,7 @@ import {
   IonSelectOption,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline } from 'ionicons/icons';
+import { logOutOutline, settingsOutline } from 'ionicons/icons';
 import { Movies } from '../services/movies';
 import { Tmdb } from '../services/tmdb';
 import { Auth } from '../services/auth';
@@ -55,6 +55,7 @@ export class MoviesPage {
   loading = signal(true);
   searchText = signal('');
   selectedGenre = signal(''); // '' = tous les genres
+  isAdmin = signal(false); // affiche le bouton Administration
 
   // computed : recalculé automatiquement quand tabMovies change.
   // Liste des genres sans doublons, triée, pour remplir la liste déroulante
@@ -77,7 +78,7 @@ export class MoviesPage {
   private router = inject(Router);
 
   constructor() {
-    addIcons({ logOutOutline });
+    addIcons({ logOutOutline, settingsOutline });
   }
 
   // appelé à chaque fois qu'on revient sur la page (ex. après un import par l'admin),
@@ -85,6 +86,7 @@ export class MoviesPage {
   async ionViewWillEnter() {
     this.tabMovies.set(await this.movieService.getMovies());
     this.loading.set(false);
+    this.isAdmin.set(await this.authService.isAdmin());
   }
 
   // minuscules + sans accents : "Etoile" trouve "Étoile"

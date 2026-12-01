@@ -41,4 +41,13 @@ export class Auth {
     await this.firebase.auth.authStateReady();
     return this.firebase.auth.currentUser != null;
   }
+
+  async isAdmin() {
+    if (!(await this.isLoggedIn())) {
+      return false;
+    }
+    // le rôle est dans le document Firestore de l'utilisateur (mis à la main dans la console)
+    let snapshot = await getDoc(doc(this.firebase.db, 'users', this.firebase.auth.currentUser!.uid));
+    return snapshot.data()?.['role'] == 'admin';
+  }
 }

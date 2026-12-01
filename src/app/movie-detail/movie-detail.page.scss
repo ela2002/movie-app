@@ -1,0 +1,8 @@
+// affiche centrée, pas plus large que l'écran
+.poster {
+  display: block;
+  max-width: 250px;
+  width: 100%;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+}

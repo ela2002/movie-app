@@ -10,8 +10,13 @@ export const routes: Routes = [
     // les pages des onglets s'affichent à l'intérieur de TabsPage
     children: [
       {
-        path: 'tab1',
-        loadComponent: () => import('./tab1/tab1.page').then((m) => m.Tab1Page),
+        path: 'movies',
+        loadComponent: () => import('./movies/movies.page').then((m) => m.MoviesPage),
+      },
+      {
+        // détail d'un film : l'id est lu dans l'URL (ex. /tabs/movies/550)
+        path: 'movies/:id',
+        loadComponent: () => import('./movie-detail/movie-detail.page').then((m) => m.MovieDetailPage),
       },
       {
         path: 'tab2',
@@ -23,14 +28,14 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: '/tabs/tab1',
+        redirectTo: '/tabs/movies',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tab1',
+    redirectTo: '/tabs/movies',
     pathMatch: 'full',
   },
   {

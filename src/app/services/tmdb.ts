@@ -7,6 +7,11 @@ export class Tmdb {
   private http = inject(HttpClient);
   private apiUrl = 'https://api.themoviedb.org/3';
 
+  // TMDB ne stocke que le chemin de l'affiche ("/abc.jpg") : on ajoute l'adresse du serveur d'images
+  getPosterUrl(posterPath: string, size: string = 'w342') {
+    return posterPath ? `https://image.tmdb.org/t/p/${size}${posterPath}` : '';
+  }
+
   // une page de 20 films populaires (genres donnés seulement par leurs ids)
   getPopularMovies() {
     return this.http.get<any>(`${this.apiUrl}/movie/popular`, {

@@ -84,7 +84,7 @@ export class RegisterPage {
       // l'ion-input de type number renvoie une chaîne → Number()
       await this.authService.register(f.email, f.password, f.nom, f.prenom, Number(f.age), this.photo());
       this.presentToast('Inscription réussie', 'success');
-      this.router.navigateByUrl('/tabs/tab1');
+      this.router.navigateByUrl('/tabs/movies');
     } catch (error: any) {
       if (error.code == 'auth/email-already-in-use') {
         this.presentToast('Cet email est déjà utilisé', 'danger');

@@ -1,0 +1,44 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/movies"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Détail</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (selectedMovie() === undefined) {
+    <div class="ion-text-center ion-margin">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (selectedMovie() === null) {
+    <p class="ion-margin">Film introuvable.</p>
+  } @else {
+    @let movie = selectedMovie()!;
+    <div class="ion-margin">
+      @if (movie.posterPath) {
+        <img class="poster" [src]="tmdbService.getPosterUrl(movie.posterPath)" [alt]="movie.title" />
+      }
+
+      <h2>{{ movie.title }} ({{ movie.year }})</h2>
+
+      <strong>Genres</strong>
+      <div>
+        @for (genre of movie.genres; track $index) {
+          <ion-chip color="primary">{{ genre }}</ion-chip>
+        }
+      </div>
+
+      <strong>Acteurs principaux</strong>
+      <div>
+        @for (actor of movie.actors; track $index) {
+          <ion-chip color="secondary" [outline]="true">{{ actor }}</ion-chip>
+        }
+      </div>
+
+      <strong>Résumé</strong>
+      <p>{{ movie.overview || 'Pas de résumé disponible.' }}</p>
+    </div>
+  }
+</ion-content>

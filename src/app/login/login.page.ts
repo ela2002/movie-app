@@ -51,7 +51,7 @@ export class LoginPage {
     try {
       await this.authService.login(f.email, f.password);
       this.loginForm.reset();
-      this.router.navigateByUrl('/tabs/tab1');
+      this.router.navigateByUrl('/tabs/movies');
     } catch (error: any) {
       if (error.message == 'disabled') {
         this.presentToast('Compte désactivé', 'danger');

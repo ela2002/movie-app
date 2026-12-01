@@ -24,8 +24,8 @@ export const routes: Routes = [
         loadComponent: () => import('./favorites/favorites.page').then((m) => m.FavoritesPage),
       },
       {
-        path: 'tab3',
-        loadComponent: () => import('./tab3/tab3.page').then((m) => m.Tab3Page),
+        path: 'matching',
+        loadComponent: () => import('./matching/matching.page').then((m) => m.MatchingPage),
       },
       {
         path: '',

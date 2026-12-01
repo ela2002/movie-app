@@ -1,0 +1,25 @@
+// photo, nom et score sur la même ligne
+.match-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.score {
+  margin-left: auto;
+  font-size: 1.1em;
+  padding: 8px 10px;
+}
+
+// libellé du critère à gauche, pourcentage à droite, au-dessus de sa barre
+.criterion {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.intro {
+  color: var(--ion-color-medium);
+}

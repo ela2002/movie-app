@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { filmOutline, heartOutline, square } from 'ionicons/icons';
+import { filmOutline, heartOutline, peopleOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tabs',
@@ -12,6 +12,6 @@ import { filmOutline, heartOutline, square } from 'ionicons/icons';
 export class TabsPage {
   constructor() {
     // en standalone, chaque icône utilisée doit être enregistrée
-    addIcons({ filmOutline, heartOutline, square });
+    addIcons({ filmOutline, heartOutline, peopleOutline });
   }
 }

@@ -1,0 +1,67 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Matching</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (loading()) {
+    <div class="ion-text-center ion-margin">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (favoritesCount() === 0) {
+    <!-- sans favori, il n'y a rien à comparer -->
+    <div class="ion-margin">
+      <p>Ajoutez des films à votre playlist pour trouver des utilisateurs qui ont les mêmes goûts que vous.</p>
+      <ion-button routerLink="/tabs/movies" expand="block" fill="outline">Voir les films</ion-button>
+    </div>
+  } @else {
+    <p class="ion-margin intro">
+      Utilisateurs compatibles à plus de {{ minScore | percent }}, d'après vos films favoris, leurs genres,
+      leurs acteurs et leurs années de sortie.
+    </p>
+
+    @for (match of tabMatches(); track match.user.uid) {
+      <ion-card>
+        <ion-card-header class="match-header">
+          <ion-avatar>
+            <img [src]="match.user.photo" [alt]="match.user.prenom" />
+          </ion-avatar>
+          <div>
+            <ion-card-title>{{ match.user.prenom }} {{ match.user.nom }}</ion-card-title>
+            <ion-card-subtitle>{{ match.user.age }} ans</ion-card-subtitle>
+          </div>
+          <ion-badge color="success" class="score">{{ match.total | percent: '1.0-0' }}</ion-badge>
+        </ion-card-header>
+
+        <!-- détail du score par critère (entre 0 et 1 → affiché en %) -->
+        <ion-card-content>
+          <div class="criterion">
+            <span>Films en commun</span><span>{{ match.films | percent: '1.0-0' }}</span>
+          </div>
+          <ion-progress-bar [value]="match.films"></ion-progress-bar>
+
+          <div class="criterion">
+            <span>Genres</span><span>{{ match.genres | percent: '1.0-0' }}</span>
+          </div>
+          <ion-progress-bar [value]="match.genres"></ion-progress-bar>
+
+          <div class="criterion">
+            <span>Acteurs</span><span>{{ match.actors | percent: '1.0-0' }}</span>
+          </div>
+          <ion-progress-bar [value]="match.actors"></ion-progress-bar>
+
+          <div class="criterion">
+            <span>Années de sortie</span><span>{{ match.years | percent: '1.0-0' }}</span>
+          </div>
+          <ion-progress-bar [value]="match.years"></ion-progress-bar>
+        </ion-card-content>
+      </ion-card>
+    } @empty {
+      <div class="ion-margin">
+        <p>Aucun utilisateur compatible pour le moment.</p>
+        <p>Ajoutez d'autres films à votre playlist pour élargir la recherche.</p>
+      </div>
+    }
+  }
+</ion-content>

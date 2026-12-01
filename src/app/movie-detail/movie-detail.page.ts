@@ -54,9 +54,13 @@ export class MovieDetailPage implements OnInit {
   async ngOnInit() {
     // l'id vient de l'URL /tabs/movies/:id
     let id = this.activatedRoute.snapshot.paramMap.get('id')!;
-    this.selectedMovie.set(await this.movieService.getMovieById(id));
+    // le film et les favoris ne dépendent pas l'un de l'autre : Promise.all les charge en parallèle
+    let [movie, favoriteIds] = await Promise.all([
+      this.movieService.getMovieById(id),
+      this.favoriteService.getFavoriteIds(),
+    ]);
+    this.selectedMovie.set(movie);
     // cœur plein si le film est déjà dans la playlist
-    let favoriteIds = await this.favoriteService.getFavoriteIds();
     this.isFavorite.set(favoriteIds.includes(id));
   }
 

@@ -20,7 +20,6 @@ import { Movie } from '../models/movie.model';
 @Component({
   selector: 'app-favorites',
   templateUrl: './favorites.page.html',
-  styleUrls: ['./favorites.page.scss'],
   imports: [
     IonContent,
     IonHeader,

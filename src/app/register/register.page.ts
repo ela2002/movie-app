@@ -25,7 +25,6 @@ import { Photos } from '../services/photos';
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
-  styleUrls: ['./register.page.scss'],
   imports: [
     ReactiveFormsModule,
     RouterLink,

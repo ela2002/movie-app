@@ -14,7 +14,6 @@ import {
   IonCardContent,
   IonButton,
   IonSpinner,
-  IonNote,
   IonLabel,
   IonInput,
   IonTextarea,
@@ -58,7 +57,6 @@ import { User } from '../models/user.model';
     IonCardContent,
     IonButton,
     IonSpinner,
-    IonNote,
     IonLabel,
     IonInput,
     IonTextarea,
@@ -74,14 +72,15 @@ import { User } from '../models/user.model';
   ],
 })
 export class AdminPage implements OnInit {
-  // signals : leur valeur change à la fin d'appels asynchrones (voir CLAUDE.md)
+  // signals : leur valeur change après un await, et Angular 22 (OnPush par défaut) ne redessine la page
+  // que quand un signal affiché change
   importing = signal(false);
   saving = signal(false);
   genresList = signal<string[]>([]);
   tabUsers = signal<User[]>([]);
   currentUid = '';
 
-  // formulaire d'ajout d'un film (Reactive Form, comme add-course du TP2)
+  // formulaire d'ajout d'un film (Reactive Form)
   movieForm: FormGroup = new FormGroup({
     title: new FormControl('', Validators.required),
     year: new FormControl(null, [Validators.required, Validators.min(1888), Validators.max(2100)]),
@@ -89,7 +88,7 @@ export class AdminPage implements OnInit {
     posterPath: new FormControl(''),
     overview: new FormControl(''),
   });
-  // acteurs : ajoutés un par un sous forme de chips (comme les mots-clés du TP2)
+  // acteurs : ajoutés un par un sous forme de chips
   inputActor: string = '';
   tabActors: string[] = [];
 
@@ -118,7 +117,7 @@ export class AdminPage implements OnInit {
     this.tabUsers.set(await this.userService.getUsers());
   }
 
-  // confirmation avant de désactiver (comme deleteHandler du TP2)
+  // confirmation avant de désactiver
   async disableHandler(user: User) {
     const alert = await this.alertCtrl.create({
       header: 'Confirmation',

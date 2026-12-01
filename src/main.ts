@@ -2,7 +2,6 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
   provideRouter,
-  withComponentInputBinding,
   withPreloading,
   PreloadAllModules,
 } from '@angular/router';
@@ -22,10 +21,6 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     // nécessaire pour utiliser HttpClient (appels à l'API TMDB)
     provideHttpClient(),
-    provideRouter(
-      routes,
-      withPreloading(PreloadAllModules),
-      withComponentInputBinding(),
-    ),
+    provideRouter(routes, withPreloading(PreloadAllModules)),
   ],
 });

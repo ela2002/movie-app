@@ -9,7 +9,6 @@ import { Auth } from '../../services/auth';
 @Component({
   selector: 'app-logout-button',
   templateUrl: './logout-button.component.html',
-  styleUrls: ['./logout-button.component.scss'],
   imports: [IonButtons, IonButton, IonIcon],
 })
 export class LogoutButtonComponent {

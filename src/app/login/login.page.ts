@@ -19,7 +19,6 @@ import { Auth } from '../services/auth';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
   imports: [
     ReactiveFormsModule,
     RouterLink,
@@ -43,8 +42,6 @@ export class LoginPage {
   private authService = inject(Auth);
   private router = inject(Router);
   private toast = inject(Toast);
-
-  constructor() {}
 
   async submitHandler() {
     let f = this.loginForm.value;

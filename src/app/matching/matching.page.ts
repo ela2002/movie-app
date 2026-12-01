@@ -58,8 +58,13 @@ export class MatchingPage {
   // recalculé à chaque fois qu'on ouvre l'onglet : la playlist a pu changer entre-temps
   async ionViewWillEnter() {
     this.loading.set(true);
-    this.favoritesCount.set((await this.favoriteService.getFavoriteIds()).length);
-    this.tabMatches.set(await this.matchingService.getMatches());
+    // les deux chargements sont indépendants : en parallèle avec Promise.all
+    let [favoriteIds, matches] = await Promise.all([
+      this.favoriteService.getFavoriteIds(),
+      this.matchingService.getMatches(),
+    ]);
+    this.favoritesCount.set(favoriteIds.length);
+    this.tabMatches.set(matches);
     this.loading.set(false);
   }
 }

@@ -10,7 +10,6 @@ import { Movie } from '../../models/movie.model';
 @Component({
   selector: 'app-movie-item',
   templateUrl: './movie-item.component.html',
-  styleUrls: ['./movie-item.component.scss'],
   imports: [RouterLink, IonItem, IonThumbnail, IonLabel],
 })
 export class MovieItemComponent {

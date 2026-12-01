@@ -56,8 +56,8 @@
           <ion-card-title>Photo de profil</ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          @if (photo) {
-            <img [src]="photo" />
+          @if (photo()) {
+            <img [src]="photo()" />
           } @else {
             <p>Aucune photo prise</p>
           }

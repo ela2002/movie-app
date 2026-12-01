@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -44,7 +44,7 @@ import { Photos } from '../services/photos';
     IonText,
   ],
 })
-export class RegisterPage implements OnInit {
+export class RegisterPage {
   registerForm: FormGroup = new FormGroup({
     nom: new FormControl('', Validators.required),
     prenom: new FormControl('', Validators.required),
@@ -53,7 +53,9 @@ export class RegisterPage implements OnInit {
     // Firebase refuse les mots de passe de moins de 6 caractères
     password: new FormControl('', [Validators.required, Validators.minLength(6)]),
   });
-  photo: string = '';
+  // signal : la photo arrive après un await, et Angular 22 (OnPush par défaut)
+  // ne redessine la page que quand un signal affiché change
+  photo = signal('');
   private authService = inject(Auth);
   private photoSer = inject(Photos);
   private router = inject(Router);
@@ -63,11 +65,9 @@ export class RegisterPage implements OnInit {
     addIcons({ camera });
   }
 
-  ngOnInit() {}
-
   async takePhoto() {
     try {
-      this.photo = await this.photoSer.takePhoto();
+      this.photo.set(await this.photoSer.takePhoto());
     } catch (error) {
       // l'utilisateur a fermé la caméra sans prendre de photo
       console.log(error);
@@ -75,14 +75,14 @@ export class RegisterPage implements OnInit {
   }
 
   async submitHandler() {
-    if (this.photo == '') {
+    if (this.photo() == '') {
       this.presentToast('Veuillez prendre une photo de profil', 'danger');
       return;
     }
     let f = this.registerForm.value;
     try {
       // l'ion-input de type number renvoie une chaîne → Number()
-      await this.authService.register(f.email, f.password, f.nom, f.prenom, Number(f.age), this.photo);
+      await this.authService.register(f.email, f.password, f.nom, f.prenom, Number(f.age), this.photo());
       this.presentToast('Inscription réussie', 'success');
       this.router.navigateByUrl('/tabs/tab1');
     } catch (error: any) {

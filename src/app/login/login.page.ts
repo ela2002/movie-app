@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -35,7 +35,7 @@ import { Auth } from '../services/auth';
     IonText,
   ],
 })
-export class LoginPage implements OnInit {
+export class LoginPage {
   loginForm: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', Validators.required),
@@ -45,8 +45,6 @@ export class LoginPage implements OnInit {
   private toastCtrl = inject(ToastController);
 
   constructor() {}
-
-  ngOnInit() {}
 
   async submitHandler() {
     let f = this.loginForm.value;

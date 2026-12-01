@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -19,10 +19,11 @@ import {
   IonSelectOption,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, settingsOutline } from 'ionicons/icons';
+import { settingsOutline } from 'ionicons/icons';
 import { Movies } from '../services/movies';
 import { Tmdb } from '../services/tmdb';
 import { Auth } from '../services/auth';
+import { LogoutButtonComponent } from '../components/logout-button/logout-button.component';
 import { Movie } from '../models/movie.model';
 
 @Component({
@@ -47,6 +48,7 @@ import { Movie } from '../models/movie.model';
     IonSearchbar,
     IonSelect,
     IonSelectOption,
+    LogoutButtonComponent,
   ],
 })
 export class MoviesPage {
@@ -75,10 +77,9 @@ export class MoviesPage {
   private movieService = inject(Movies);
   tmdbService = inject(Tmdb); // public : utilisé dans le template pour l'URL des affiches
   private authService = inject(Auth);
-  private router = inject(Router);
 
   constructor() {
-    addIcons({ logOutOutline, settingsOutline });
+    addIcons({ settingsOutline });
   }
 
   // appelé à chaque fois qu'on revient sur la page (ex. après un import par l'admin),
@@ -92,11 +93,5 @@ export class MoviesPage {
   // minuscules + sans accents : "Etoile" trouve "Étoile"
   private normalize(text: string) {
     return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-
-  // bouton provisoire : il ira dans la page Profil plus tard
-  async logout() {
-    await this.authService.logout();
-    this.router.navigateByUrl('/login');
   }
 }

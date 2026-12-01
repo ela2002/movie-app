@@ -17,6 +17,7 @@ import {
 import { addIcons } from 'ionicons';
 import { heartDislikeOutline } from 'ionicons/icons';
 import { Favorites } from '../services/favorites';
+import { LogoutButtonComponent } from '../components/logout-button/logout-button.component';
 import { Tmdb } from '../services/tmdb';
 import { Movie } from '../models/movie.model';
 
@@ -37,6 +38,7 @@ import { Movie } from '../models/movie.model';
     IonButton,
     IonIcon,
     IonSpinner,
+    LogoutButtonComponent,
   ],
 })
 export class FavoritesPage {

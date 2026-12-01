@@ -10,7 +10,7 @@ const WEIGHT_FILMS = 0.25;
 const WEIGHT_GENRES = 0.3;
 const WEIGHT_ACTORS = 0.25;
 const WEIGHT_YEARS = 0.2;
-// seuil demandé par l'énoncé : taux de correspondance > 75 %
+// seuil de l'énoncé : le taux de correspondance doit DÉPASSER 75 % (strictement supérieur)
 export const MIN_SCORE = 0.75;
 
 @Service()
@@ -18,17 +18,21 @@ export class Matching {
   private userService = inject(Users);
   private movieService = inject(Movies);
 
-  // Jaccard : éléments communs / éléments au total (sans doublons).
-  // Ex. {A,B,C} et {B,C,D} → 2 communs sur 4 → 0.5
-  jaccard(a: string[], b: string[]) {
+  // coefficient de recouvrement : éléments communs / taille de la PLUS PETITE liste (sans doublons).
+  // « Quelle part de mes goûts se retrouve chez l'autre ? » : 2 films favoris tous les deux présents
+  // dans une playlist de 18 films → 2/2 = 1.
+  // On l'a préféré à Jaccard (communs / total) qui pénalise les playlists de tailles différentes :
+  // avec Jaccard, le même exemple donne 2/18 = 0.11 et presque personne ne dépassait 75 %.
+  // Limite : quelqu'un qui met presque tous les films en favoris « contient » les goûts de tout le monde.
+  overlap(a: string[], b: string[]) {
     let setA = new Set(a);
     let setB = new Set(b);
-    let union = new Set([...setA, ...setB]);
-    if (union.size == 0) {
-      return 0; // aucun élément des deux côtés : rien à comparer
+    let smallest = Math.min(setA.size, setB.size);
+    if (smallest == 0) {
+      return 0; // une des deux listes est vide : rien à comparer
     }
     let common = [...setA].filter((x) => setB.has(x)).length;
-    return common / union.size;
+    return common / smallest;
   }
 
   // nombre de fois que chaque genre apparaît dans les films favoris. Ex. { Action: 2, Drame: 1 }
@@ -70,12 +74,12 @@ export class Matching {
 
   // score complet entre deux listes de films favoris
   computeScore(moviesA: Movie[], moviesB: Movie[]) {
-    let films = this.jaccard(
+    let films = this.overlap(
       moviesA.map((m) => m.id),
       moviesB.map((m) => m.id),
     );
     let genres = this.cosine(this.genreFrequencies(moviesA), this.genreFrequencies(moviesB));
-    let actors = this.jaccard(
+    let actors = this.overlap(
       moviesA.flatMap((m) => m.actors),
       moviesB.flatMap((m) => m.actors),
     );
@@ -87,7 +91,7 @@ export class Matching {
     return { total, films, genres, actors, years };
   }
 
-  // utilisateurs compatibles avec l'utilisateur connecté (score ≥ 75 %), du plus compatible au moins compatible
+  // utilisateurs compatibles avec l'utilisateur connecté (score > 75 %), du plus compatible au moins compatible
   async getMatches() {
     let uid = this.userService.getCurrentUid();
     let users = await this.userService.getUsers();
@@ -111,7 +115,7 @@ export class Matching {
         continue;
       }
       let s = this.computeScore(myMovies, favoriteMovies(other.favorites));
-      if (s.total >= MIN_SCORE) {
+      if (s.total > MIN_SCORE) {
         matches.push(new Match(other, s.total, s.films, s.genres, s.actors, s.years));
       }
     }

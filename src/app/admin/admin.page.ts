@@ -167,7 +167,7 @@ export class AdminPage implements OnInit {
   }
 
   deleteActor(i: number) {
-    this.tabActors = this.tabActors.filter((a, index) => index != i);
+    this.tabActors = this.tabActors.filter((_, index) => index != i);
   }
 
   async submitHandler() {

@@ -68,9 +68,8 @@ export class RegisterPage {
   async takePhoto() {
     try {
       this.photo.set(await this.photoSer.takePhoto());
-    } catch (error) {
-      // l'utilisateur a fermé la caméra sans prendre de photo
-      console.log(error);
+    } catch {
+      // l'utilisateur a fermé la caméra sans prendre de photo : rien à faire
     }
   }
 

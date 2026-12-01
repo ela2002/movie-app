@@ -19,6 +19,7 @@ import {
 } from '@ionic/angular';
 import { Matching, MIN_SCORE } from '../services/matching';
 import { Favorites } from '../services/favorites';
+import { LogoutButtonComponent } from '../components/logout-button/logout-button.component';
 import { Match } from '../models/match.model';
 
 @Component({
@@ -42,6 +43,7 @@ import { Match } from '../models/match.model';
     IonProgressBar,
     IonSpinner,
     IonButton,
+    LogoutButtonComponent,
   ],
 })
 export class MatchingPage {

@@ -5,7 +5,7 @@ import { Auth } from '../services/auth';
 // protège l'espace admin : un utilisateur normal est renvoyé vers la liste des films.
 // Ce n'est que du confort d'affichage : la vraie sécurité, ce sont les règles Firestore
 // (un non-admin ne peut pas écrire dans "movies" même s'il contourne ce guard)
-export const adminGuard: CanActivateFn = async (route, state) => {
+export const adminGuard: CanActivateFn = async () => {
   let authService = inject(Auth);
   let router = inject(Router);
 

@@ -1,4 +1,5 @@
 import { inject, Service } from '@angular/core';
+import { Router } from '@angular/router';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Firebase } from './firebase';
@@ -7,6 +8,7 @@ import { User } from '../models/user.model';
 @Service()
 export class Auth {
   private firebase = inject(Firebase);
+  private router = inject(Router);
 
   async register(email: string, password: string, nom: string, prenom: string, age: number, photo: string) {
     // 1. création du compte (email / mot de passe) dans Firebase Authentication
@@ -31,8 +33,10 @@ export class Auth {
     }
   }
 
+  // utilisé par le bouton de déconnexion des 3 onglets : on le met ici pour ne pas répéter le code
   async logout() {
     await signOut(this.firebase.auth);
+    this.router.navigateByUrl('/login');
   }
 
   async isLoggedIn() {

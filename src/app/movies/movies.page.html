@@ -7,10 +7,8 @@
           <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
         </ion-button>
       }
-      <ion-button (click)="logout()" aria-label="Déconnexion">
-        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
-      </ion-button>
     </ion-buttons>
+    <app-logout-button slot="end"></app-logout-button>
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar [(ngModel)]="searchText" placeholder="Rechercher un film"></ion-searchbar>

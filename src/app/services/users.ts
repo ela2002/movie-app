@@ -7,7 +7,7 @@ import { User } from '../models/user.model';
 export class Users {
   private firebase = inject(Firebase);
 
-  // tous les utilisateurs, triés par nom (liste de l'admin, et plus tard le matching)
+  // tous les utilisateurs, triés par nom (liste de l'admin et matching)
   async getUsers() {
     let snapshot = await getDocs(query(collection(this.firebase.db, 'users'), orderBy('nom')));
     return snapshot.docs.map((d) => d.data() as User);

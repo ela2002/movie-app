@@ -19,21 +19,27 @@ describe('Matching', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('jaccard', () => {
-    it('2 éléments communs sur 4 → 0.5', () => {
-      expect(service.jaccard(['a', 'b', 'c'], ['b', 'c', 'd'])).toBe(0.5);
+  describe('overlap', () => {
+    it('2 communs, plus petite liste de 3 → 2/3', () => {
+      expect(service.overlap(['a', 'b', 'c'], ['b', 'c', 'd', 'e'])).toBeCloseTo(2 / 3);
+    });
+    it('petite playlist entièrement contenue dans une grande → 1 (la taille ne pénalise pas)', () => {
+      expect(service.overlap(['a', 'b'], ['a', 'b', 'c', 'd', 'e', 'f'])).toBe(1);
+    });
+    it('symétrique : l\'ordre des listes ne change rien', () => {
+      expect(service.overlap(['a', 'b', 'c', 'd'], ['a', 'x'])).toBe(service.overlap(['a', 'x'], ['a', 'b', 'c', 'd']));
     });
     it('listes identiques → 1', () => {
-      expect(service.jaccard(['a', 'b'], ['b', 'a'])).toBe(1);
+      expect(service.overlap(['a', 'b'], ['b', 'a'])).toBe(1);
     });
     it('rien en commun → 0', () => {
-      expect(service.jaccard(['a'], ['b'])).toBe(0);
+      expect(service.overlap(['a'], ['b'])).toBe(0);
     });
     it('les doublons ne comptent qu\'une fois', () => {
-      expect(service.jaccard(['a', 'a', 'b'], ['a', 'b'])).toBe(1);
+      expect(service.overlap(['a', 'a', 'b'], ['a', 'b'])).toBe(1);
     });
-    it('deux listes vides → 0 (pas de division par zéro)', () => {
-      expect(service.jaccard([], [])).toBe(0);
+    it('une liste vide → 0 (pas de division par zéro)', () => {
+      expect(service.overlap([], ['a'])).toBe(0);
     });
   });
 
@@ -100,9 +106,9 @@ describe('Matching', () => {
       let s = service.computeScore([a], [a, b]);
       let expected = 0.25 * s.films + 0.3 * s.genres + 0.25 * s.actors + 0.2 * s.years;
       expect(s.total).toBeCloseTo(expected);
-      // films : 1 commun sur 2 ; acteurs : 2 communs sur 3
-      expect(s.films).toBe(0.5);
-      expect(s.actors).toBeCloseTo(2 / 3);
+      // [a] est entièrement contenu dans [a, b] → films 1/1 et acteurs 2/2
+      expect(s.films).toBe(1);
+      expect(s.actors).toBe(1);
     });
 
     it('un utilisateur sans favori → 0 (pas d\'erreur)', () => {

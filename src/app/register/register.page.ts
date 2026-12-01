@@ -15,10 +15,10 @@ import {
   IonButton,
   IonIcon,
   IonText,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { camera } from 'ionicons/icons';
+import { Toast } from '../services/toast';
 import { Auth } from '../services/auth';
 import { Photos } from '../services/photos';
 
@@ -59,7 +59,7 @@ export class RegisterPage {
   private authService = inject(Auth);
   private photoSer = inject(Photos);
   private router = inject(Router);
-  private toastCtrl = inject(ToastController);
+  private toast = inject(Toast);
 
   constructor() {
     addIcons({ camera });
@@ -75,32 +75,21 @@ export class RegisterPage {
 
   async submitHandler() {
     if (this.photo() == '') {
-      this.presentToast('Veuillez prendre une photo de profil', 'danger');
+      this.toast.show('Veuillez prendre une photo de profil', 'danger');
       return;
     }
     let f = this.registerForm.value;
     try {
       // l'ion-input de type number renvoie une chaîne → Number()
       await this.authService.register(f.email, f.password, f.nom, f.prenom, Number(f.age), this.photo());
-      this.presentToast('Inscription réussie', 'success');
+      this.toast.show('Inscription réussie', 'success');
       this.router.navigateByUrl('/tabs/movies');
     } catch (error: any) {
       if (error.code == 'auth/email-already-in-use') {
-        this.presentToast('Cet email est déjà utilisé', 'danger');
+        this.toast.show('Cet email est déjà utilisé', 'danger');
       } else {
-        this.presentToast("Erreur lors de l'inscription", 'danger');
+        this.toast.show("Erreur lors de l'inscription", 'danger');
       }
     }
-  }
-
-  async presentToast(msg: string, cl: string) {
-    const toast = await this.toastCtrl.create({
-      message: msg,
-      duration: 1500,
-      position: 'bottom',
-      color: cl,
-    });
-
-    await toast.present();
   }
 }

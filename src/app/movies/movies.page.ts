@@ -11,8 +11,6 @@ import {
   IonIcon,
   IonList,
   IonItem,
-  IonThumbnail,
-  IonLabel,
   IonSpinner,
   IonSearchbar,
   IonSelect,
@@ -21,8 +19,8 @@ import {
 import { addIcons } from 'ionicons';
 import { settingsOutline } from 'ionicons/icons';
 import { Movies } from '../services/movies';
-import { Tmdb } from '../services/tmdb';
 import { Auth } from '../services/auth';
+import { MovieItemComponent } from '../components/movie-item/movie-item.component';
 import { LogoutButtonComponent } from '../components/logout-button/logout-button.component';
 import { Movie } from '../models/movie.model';
 
@@ -42,13 +40,12 @@ import { Movie } from '../models/movie.model';
     IonIcon,
     IonList,
     IonItem,
-    IonThumbnail,
-    IonLabel,
     IonSpinner,
     IonSearchbar,
     IonSelect,
     IonSelectOption,
     LogoutButtonComponent,
+    MovieItemComponent,
   ],
 })
 export class MoviesPage {
@@ -75,7 +72,6 @@ export class MoviesPage {
   });
 
   private movieService = inject(Movies);
-  tmdbService = inject(Tmdb); // public : utilisé dans le template pour l'URL des affiches
   private authService = inject(Auth);
 
   constructor() {

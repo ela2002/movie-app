@@ -37,25 +37,12 @@
 
         <!-- détail du score par critère (entre 0 et 1 → affiché en %) -->
         <ion-card-content>
-          <div class="criterion">
-            <span>Films en commun</span><span>{{ match.films | percent: '1.0-0' }}</span>
-          </div>
-          <ion-progress-bar [value]="match.films"></ion-progress-bar>
-
-          <div class="criterion">
-            <span>Genres</span><span>{{ match.genres | percent: '1.0-0' }}</span>
-          </div>
-          <ion-progress-bar [value]="match.genres"></ion-progress-bar>
-
-          <div class="criterion">
-            <span>Acteurs</span><span>{{ match.actors | percent: '1.0-0' }}</span>
-          </div>
-          <ion-progress-bar [value]="match.actors"></ion-progress-bar>
-
-          <div class="criterion">
-            <span>Années de sortie</span><span>{{ match.years | percent: '1.0-0' }}</span>
-          </div>
-          <ion-progress-bar [value]="match.years"></ion-progress-bar>
+          @for (criterion of match.criteria(); track criterion.label) {
+            <div class="criterion">
+              <span>{{ criterion.label }}</span><span>{{ criterion.value | percent: '1.0-0' }}</span>
+            </div>
+            <ion-progress-bar [value]="criterion.value"></ion-progress-bar>
+          }
         </ion-card-content>
       </ion-card>
     } @empty {

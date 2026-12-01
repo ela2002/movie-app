@@ -12,8 +12,8 @@ import {
   IonInput,
   IonButton,
   IonText,
-  ToastController,
 } from '@ionic/angular';
+import { Toast } from '../services/toast';
 import { Auth } from '../services/auth';
 
 @Component({
@@ -42,7 +42,7 @@ export class LoginPage {
   });
   private authService = inject(Auth);
   private router = inject(Router);
-  private toastCtrl = inject(ToastController);
+  private toast = inject(Toast);
 
   constructor() {}
 
@@ -54,22 +54,11 @@ export class LoginPage {
       this.router.navigateByUrl('/tabs/movies');
     } catch (error: any) {
       if (error.message == 'disabled') {
-        this.presentToast('Compte désactivé', 'danger');
+        this.toast.show('Compte désactivé', 'danger');
       } else {
         // Firebase renvoie la même erreur pour un email inconnu ou un mauvais mot de passe
-        this.presentToast('Email ou mot de passe incorrect', 'danger');
+        this.toast.show('Email ou mot de passe incorrect', 'danger');
       }
     }
-  }
-
-  async presentToast(msg: string, cl: string) {
-    const toast = await this.toastCtrl.create({
-      message: msg,
-      duration: 1500,
-      position: 'bottom',
-      color: cl,
-    });
-
-    await toast.present();
   }
 }

@@ -11,10 +11,10 @@ import {
   IonIcon,
   IonChip,
   IonSpinner,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { heart, heartOutline } from 'ionicons/icons';
+import { Toast } from '../services/toast';
 import { Movies } from '../services/movies';
 import { Favorites } from '../services/favorites';
 import { Tmdb } from '../services/tmdb';
@@ -44,7 +44,7 @@ export class MovieDetailPage implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private movieService = inject(Movies);
   private favoriteService = inject(Favorites);
-  private toastCtrl = inject(ToastController);
+  private toast = inject(Toast);
   tmdbService = inject(Tmdb);
 
   constructor() {
@@ -65,22 +65,11 @@ export class MovieDetailPage implements OnInit {
     if (this.isFavorite()) {
       await this.favoriteService.removeFavorite(id);
       this.isFavorite.set(false);
-      this.presentToast('Retiré de ma playlist');
+      this.toast.show('Retiré de ma playlist');
     } else {
       await this.favoriteService.addFavorite(id);
       this.isFavorite.set(true);
-      this.presentToast('Ajouté à ma playlist');
+      this.toast.show('Ajouté à ma playlist');
     }
-  }
-
-  async presentToast(msg: string) {
-    const toast = await this.toastCtrl.create({
-      message: msg,
-      duration: 1500,
-      position: 'bottom',
-      color: 'primary',
-    });
-
-    await toast.present();
   }
 }

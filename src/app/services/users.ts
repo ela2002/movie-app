@@ -18,8 +18,4 @@ export class Users {
   async setDisabled(uid: string, disabled: boolean) {
     await updateDoc(doc(this.firebase.db, 'users', uid), { disabled: disabled });
   }
-
-  getCurrentUid() {
-    return this.firebase.auth.currentUser?.uid;
-  }
 }

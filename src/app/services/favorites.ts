@@ -2,16 +2,17 @@ import { inject, Service } from '@angular/core';
 import { arrayRemove, arrayUnion, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { Firebase } from './firebase';
 import { Movies } from './movies';
-import { Movie } from '../models/movie.model';
+import { Auth } from './auth';
 
 @Service()
 export class Favorites {
   private firebase = inject(Firebase);
   private movieService = inject(Movies);
+  private authService = inject(Auth);
 
   // document Firestore de l'utilisateur connecté (les favoris sont dans users/{uid}.favorites)
   private userDoc() {
-    return doc(this.firebase.db, 'users', this.firebase.auth.currentUser!.uid);
+    return doc(this.firebase.db, 'users', this.authService.getUid());
   }
 
   async getFavoriteIds(): Promise<string[]> {
@@ -30,8 +31,9 @@ export class Favorites {
 
   async getFavoriteMovies() {
     let ids = await this.getFavoriteIds();
-    // on charge les films en parallèle ; un film supprimé de la base renvoie null → on l'enlève
-    let movies = await Promise.all(ids.map((id) => this.movieService.getMovieById(id)));
-    return movies.filter((m) => m != null) as Movie[];
+    // 1 seule lecture de la collection "movies" (au lieu d'une lecture par film favori),
+    // puis on garde les favoris. Un film supprimé de la base n'est simplement pas trouvé
+    let movies = await this.movieService.getMovies();
+    return movies.filter((m) => ids.includes(m.id));
   }
 }

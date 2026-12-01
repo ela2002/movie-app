@@ -1,24 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   IonContent,
   IonHeader,
   IonTitle,
   IonToolbar,
   IonList,
-  IonItem,
-  IonThumbnail,
-  IonLabel,
   IonButton,
   IonIcon,
   IonSpinner,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { heartDislikeOutline } from 'ionicons/icons';
+import { Toast } from '../services/toast';
 import { Favorites } from '../services/favorites';
+import { MovieItemComponent } from '../components/movie-item/movie-item.component';
 import { LogoutButtonComponent } from '../components/logout-button/logout-button.component';
-import { Tmdb } from '../services/tmdb';
 import { Movie } from '../models/movie.model';
 
 @Component({
@@ -26,27 +22,23 @@ import { Movie } from '../models/movie.model';
   templateUrl: './favorites.page.html',
   styleUrls: ['./favorites.page.scss'],
   imports: [
-    RouterLink,
     IonContent,
     IonHeader,
     IonTitle,
     IonToolbar,
     IonList,
-    IonItem,
-    IonThumbnail,
-    IonLabel,
     IonButton,
     IonIcon,
     IonSpinner,
     LogoutButtonComponent,
+    MovieItemComponent,
   ],
 })
 export class FavoritesPage {
   tabFavorites = signal<Movie[]>([]);
   loading = signal(true);
   private favoriteService = inject(Favorites);
-  private toastCtrl = inject(ToastController);
-  tmdbService = inject(Tmdb);
+  private toast = inject(Toast);
 
   constructor() {
     addIcons({ heartDislikeOutline });
@@ -66,12 +58,6 @@ export class FavoritesPage {
     event.stopPropagation();
     await this.favoriteService.removeFavorite(movie.id);
     this.tabFavorites.set(this.tabFavorites().filter((m) => m.id !== movie.id));
-    const toast = await this.toastCtrl.create({
-      message: `${movie.title} retiré de ma playlist`,
-      duration: 1500,
-      position: 'bottom',
-      color: 'primary',
-    });
-    await toast.present();
+    this.toast.show(`${movie.title} retiré de ma playlist`);
   }
 }

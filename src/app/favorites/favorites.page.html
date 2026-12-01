@@ -13,18 +13,11 @@
   } @else {
     <ion-list>
       @for (movie of tabFavorites(); track movie.id) {
-        <ion-item [routerLink]="['/tabs/movies', movie.id]">
-          <ion-thumbnail slot="start">
-            <img [src]="tmdbService.getPosterUrl(movie.posterPath, 'w92')" [alt]="movie.title" />
-          </ion-thumbnail>
-          <ion-label>
-            <h2>{{ movie.title }}</h2>
-            <p>{{ movie.year }} · {{ movie.genres.join(', ') }}</p>
-          </ion-label>
+        <app-movie-item [movie]="movie">
           <ion-button slot="end" fill="clear" color="danger" (click)="removeFavorite($event, movie)" aria-label="Retirer de ma playlist">
             <ion-icon slot="icon-only" name="heart-dislike-outline"></ion-icon>
           </ion-button>
-        </ion-item>
+        </app-movie-item>
       } @empty {
         <div class="ion-margin">
           <p>Votre playlist est vide.</p>

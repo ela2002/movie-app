@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { forkJoin, switchMap } from 'rxjs';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonContent,
@@ -27,14 +28,14 @@ import {
   IonAvatar,
   IonBadge,
   AlertController,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { closeCircle } from 'ionicons/icons';
+import { Toast } from '../services/toast';
 import { Tmdb } from '../services/tmdb';
 import { Movies } from '../services/movies';
 import { Users } from '../services/users';
-import { Firebase } from '../services/firebase';
+import { Auth } from '../services/auth';
 import { Movie } from '../models/movie.model';
 import { User } from '../models/user.model';
 
@@ -96,8 +97,8 @@ export class AdminPage implements OnInit {
   private movieService = inject(Movies);
   private userService = inject(Users);
   private alertCtrl = inject(AlertController);
-  private firebase = inject(Firebase);
-  private toastCtrl = inject(ToastController);
+  private authService = inject(Auth);
+  private toast = inject(Toast);
 
   constructor() {
     addIcons({ closeCircle });
@@ -113,7 +114,7 @@ export class AdminPage implements OnInit {
 
   async loadUsers() {
     // l'admin ne doit pas pouvoir se désactiver lui-même (il ne pourrait plus se connecter)
-    this.currentUid = this.userService.getCurrentUid() ?? '';
+    this.currentUid = this.authService.getUid();
     this.tabUsers.set(await this.userService.getUsers());
   }
 
@@ -141,9 +142,9 @@ export class AdminPage implements OnInit {
       await this.userService.setDisabled(user.uid, disabled);
       // on met à jour la liste affichée sans tout recharger
       this.tabUsers.set(this.tabUsers().map((u) => (u.uid == user.uid ? { ...u, disabled: disabled } : u)));
-      this.presentToast(`${user.prenom} ${user.nom} ${disabled ? 'désactivé' : 'réactivé'}`, 'success');
+      this.toast.show(`${user.prenom} ${user.nom} ${disabled ? 'désactivé' : 'réactivé'}`, 'success');
     } catch (error) {
-      this.presentToast('Erreur : action réservée à l\'admin', 'danger');
+      this.toast.show('Erreur : action réservée à l\'admin', 'danger');
     }
   }
 
@@ -157,9 +158,9 @@ export class AdminPage implements OnInit {
     }
     if (this.tabActors.length >= 5) {
       // même règle que l'import : on garde 5 acteurs principaux
-      this.presentToast('5 acteurs maximum', 'danger');
+      this.toast.show('5 acteurs maximum', 'danger');
     } else if (this.tabActors.indexOf(name) != -1) {
-      this.presentToast('Acteur déjà ajouté', 'danger');
+      this.toast.show('Acteur déjà ajouté', 'danger');
     } else {
       this.tabActors = [...this.tabActors, name];
     }
@@ -172,7 +173,7 @@ export class AdminPage implements OnInit {
 
   async submitHandler() {
     if (this.tabActors.length == 0) {
-      this.presentToast('Ajoutez au moins un acteur', 'danger');
+      this.toast.show('Ajoutez au moins un acteur', 'danger');
       return;
     }
     let f = this.movieForm.value;
@@ -185,81 +186,65 @@ export class AdminPage implements OnInit {
       f.overview.trim(),
       f.genres,
       this.tabActors,
-      this.firebase.auth.currentUser!.uid,
+      this.authService.getUid(),
     );
     this.saving.set(true);
     try {
       await this.movieService.createMovie(movie);
-      this.presentToast(`${movie.title} ajouté`, 'success');
+      this.toast.show(`${movie.title} ajouté`, 'success');
       this.movieForm.reset({ title: '', year: null, genres: [], posterPath: '', overview: '' });
       this.tabActors = [];
     } catch (error) {
-      this.presentToast("Erreur : ajout réservé à l'admin", 'danger');
+      this.toast.show("Erreur : ajout réservé à l'admin", 'danger');
     }
     this.saving.set(false);
   }
 
   importMovies() {
     this.importing.set(true);
-    this.tmdbService.getPopularMovies().subscribe({
-      next: (data) => {
-        let total = data.results.length;
-        let done = 0;
-        let errors = 0;
-        let imported = 0;
-
-        // pour chaque film populaire, on récupère son détail (genres + acteurs)
-        for (let result of data.results) {
-          this.tmdbService.getMovieDetails(result.id).subscribe(async (details) => {
-            // un film sans date de sortie fausserait le critère « année » du matching : on l'ignore
-            if (details.release_date) {
-              let movie = new Movie(
-                String(details.id),
-                details.id,
-                details.title,
-                Number(details.release_date.substring(0, 4)), // "2024-05-12" → 2024
-                details.poster_path,
-                details.overview,
-                details.genres.map((g: any) => g.name),
-                details.credits.cast.slice(0, 5).map((a: any) => a.name), // les 5 acteurs principaux
-                this.firebase.auth.currentUser!.uid,
-              );
-              try {
-                await this.movieService.addMovie(movie);
-                imported++;
-              } catch (error) {
-                // refusé par firestore.rules si l'utilisateur n'est pas admin
-                errors++;
-              }
-            }
-            done++;
-            // les appels se terminent dans le désordre : on attend le dernier pour afficher le résultat
-            if (done == total) {
-              this.importing.set(false);
-              if (errors > 0) {
-                this.presentToast(`${errors} films non importés (réservé à l'admin)`, 'danger');
-              } else {
-                this.presentToast(`${imported} films importés`, 'success');
-              }
-            }
-          });
-        }
-      },
-      error: () => {
-        this.importing.set(false);
-        this.presentToast('Erreur TMDB : vérifiez la clé API', 'danger');
-      },
-    });
+    this.tmdbService
+      .getPopularMovies()
+      .pipe(
+        // switchMap : une fois la liste reçue, on enchaîne sur le détail de chaque film (genres + acteurs).
+        // forkJoin : lance les 20 appels en parallèle et attend qu'ils soient TOUS terminés
+        switchMap((data) => forkJoin(data.results.map((m: any) => this.tmdbService.getMovieDetails(m.id)))),
+      )
+      .subscribe({
+        next: (details) => this.saveImportedMovies(details as any[]),
+        error: () => {
+          this.importing.set(false);
+          this.toast.show('Erreur TMDB : vérifiez la clé API', 'danger');
+        },
+      });
   }
 
-  async presentToast(msg: string, cl: string) {
-    const toast = await this.toastCtrl.create({
-      message: msg,
-      duration: 2000,
-      position: 'bottom',
-      color: cl,
-    });
-
-    await toast.present();
+  private async saveImportedMovies(details: any[]) {
+    let movies = details
+      // un film sans date de sortie fausserait le critère « année » du matching : on l'ignore
+      .filter((d) => d.release_date)
+      .map(
+        (d) =>
+          new Movie(
+            String(d.id),
+            d.id,
+            d.title,
+            Number(d.release_date.substring(0, 4)), // "2024-05-12" → 2024
+            d.poster_path,
+            d.overview,
+            d.genres.map((g: any) => g.name),
+            d.credits.cast.slice(0, 5).map((a: any) => a.name), // les 5 acteurs principaux
+            this.authService.getUid(),
+          ),
+      );
+    // allSettled : on essaie d'enregistrer tous les films, même si certains sont refusés
+    // (firestore.rules refuse l'écriture si l'utilisateur n'est pas admin)
+    let results = await Promise.allSettled(movies.map((m) => this.movieService.addMovie(m)));
+    let errors = results.filter((r) => r.status == 'rejected').length;
+    this.importing.set(false);
+    if (errors > 0) {
+      this.toast.show(`${errors} films non importés (réservé à l'admin)`, 'danger');
+    } else {
+      this.toast.show(`${movies.length} films importés`, 'success');
+    }
   }
 }

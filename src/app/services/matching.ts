@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { Users } from './users';
 import { Movies } from './movies';
+import { Auth } from './auth';
 import { Movie } from '../models/movie.model';
 import { Match } from '../models/match.model';
 
@@ -17,6 +18,7 @@ export const MIN_SCORE = 0.75;
 export class Matching {
   private userService = inject(Users);
   private movieService = inject(Movies);
+  private authService = inject(Auth);
 
   // coefficient de recouvrement : éléments communs / taille de la PLUS PETITE liste (sans doublons).
   // « Quelle part de mes goûts se retrouve chez l'autre ? » : 2 films favoris tous les deux présents
@@ -93,7 +95,7 @@ export class Matching {
 
   // utilisateurs compatibles avec l'utilisateur connecté (score > 75 %), du plus compatible au moins compatible
   async getMatches() {
-    let uid = this.userService.getCurrentUid();
+    let uid = this.authService.getUid();
     let users = await this.userService.getUsers();
     let allMovies = await this.movieService.getMovies();
 

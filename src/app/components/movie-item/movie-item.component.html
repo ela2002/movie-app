@@ -1,0 +1,10 @@
+<ion-item [routerLink]="['/tabs/movies', movie().id]" detail="true">
+  <ion-thumbnail slot="start">
+    <img [src]="tmdbService.getPosterUrl(movie().posterPath, 'w92')" [alt]="movie().title" />
+  </ion-thumbnail>
+  <ion-label>
+    <h2>{{ movie().title }}</h2>
+    <p>{{ movie().year }} · {{ movie().genres.join(', ') }}</p>
+  </ion-label>
+  <ng-content></ng-content>
+</ion-item>

@@ -39,15 +39,7 @@
 
     <ion-list>
       @for (movie of filteredMovies(); track movie.id) {
-        <ion-item [routerLink]="['/tabs/movies', movie.id]" detail="true">
-          <ion-thumbnail slot="start">
-            <img [src]="tmdbService.getPosterUrl(movie.posterPath, 'w92')" [alt]="movie.title" />
-          </ion-thumbnail>
-          <ion-label>
-            <h2>{{ movie.title }}</h2>
-            <p>{{ movie.year }} · {{ movie.genres.join(', ') }}</p>
-          </ion-label>
-        </ion-item>
+        <app-movie-item [movie]="movie"></app-movie-item>
       } @empty {
         <div class="ion-margin">
           @if (tabMovies().length === 0) {

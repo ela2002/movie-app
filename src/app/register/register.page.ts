@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -28,6 +28,7 @@ import { Photos } from '../services/photos';
   styleUrls: ['./register.page.scss'],
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     IonContent,
     IonHeader,
     IonTitle,

@@ -1,0 +1,31 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Connexion</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="ion-margin">
+    <form [formGroup]="loginForm" (ngSubmit)="submitHandler()">
+      <ion-card>
+        <ion-card-content>
+          <ion-label>Email</ion-label>
+          <ion-input type="email" formControlName="email"></ion-input>
+          @if (loginForm.get('email')?.invalid && loginForm.get('email')?.dirty) {
+            <ion-text color="danger">Email invalide</ion-text>
+          }
+
+          <ion-label>Mot de passe</ion-label>
+          <ion-input type="password" formControlName="password"></ion-input>
+          @if (loginForm.get('password')?.invalid && loginForm.get('password')?.dirty) {
+            <ion-text color="danger">Le mot de passe est obligatoire</ion-text>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button type="submit" expand="block" [disabled]="loginForm.invalid">Se connecter</ion-button>
+    </form>
+
+    <ion-button routerLink="/register" expand="block" fill="clear">Pas encore de compte ? S'inscrire</ion-button>
+  </div>
+</ion-content>

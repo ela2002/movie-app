@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Firebase } from './firebase';
 import { User } from '../models/user.model';
 
@@ -18,5 +18,27 @@ export class Auth {
     let user = new User(uid, nom, prenom, age, email, photo, 'user', false, []);
     // Firestore n'accepte que des objets simples, pas une instance de classe → on la copie avec { ... }
     await setDoc(doc(this.firebase.db, 'users', uid), { ...user });
+  }
+
+  async login(email: string, password: string) {
+    let credential = await signInWithEmailAndPassword(this.firebase.auth, email, password);
+
+    // un compte désactivé par l'admin ne doit pas pouvoir entrer
+    let snapshot = await getDoc(doc(this.firebase.db, 'users', credential.user.uid));
+    if (snapshot.data()?.['disabled'] == true) {
+      await signOut(this.firebase.auth);
+      throw new Error('disabled');
+    }
+  }
+
+  async logout() {
+    await signOut(this.firebase.auth);
+  }
+
+  async isLoggedIn() {
+    // au démarrage de l'app, Firebase met un instant à retrouver la session sauvegardée :
+    // sans cette attente, currentUser serait null alors que l'utilisateur est connecté
+    await this.firebase.auth.authStateReady();
+    return this.firebase.auth.currentUser != null;
   }
 }

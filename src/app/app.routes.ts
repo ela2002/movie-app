@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
   {
     path: 'tabs',
     loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),
+    // le guard sur le parent protège aussi tous les onglets
+    canActivate: [authGuard],
     // les pages des onglets s'affichent à l'intérieur de TabsPage
     children: [
       {
@@ -33,5 +36,9 @@ export const routes: Routes = [
   {
     path: 'register',
     loadComponent: () => import('./register/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
   },
 ];

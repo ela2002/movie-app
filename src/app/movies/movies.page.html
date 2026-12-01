@@ -7,6 +7,9 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [(ngModel)]="searchText" placeholder="Rechercher un film"></ion-searchbar>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
@@ -15,8 +18,24 @@
       <ion-spinner name="crescent"></ion-spinner>
     </div>
   } @else {
+    <!-- filtre par genre : liste déroulante, prend une seule ligne même sur un petit écran.
+         interface="action-sheet" : sur mobile, la liste s'ouvre en bas de l'écran -->
+    <ion-item lines="full">
+      <ion-select
+        label="Genre"
+        [(ngModel)]="selectedGenre"
+        interface="action-sheet"
+        cancelText="Annuler"
+      >
+        <ion-select-option value="">Tous les genres</ion-select-option>
+        @for (genre of genres(); track genre) {
+          <ion-select-option [value]="genre">{{ genre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
     <ion-list>
-      @for (movie of tabMovies(); track movie.id) {
+      @for (movie of filteredMovies(); track movie.id) {
         <ion-item [routerLink]="['/tabs/movies', movie.id]" detail="true">
           <ion-thumbnail slot="start">
             <img [src]="tmdbService.getPosterUrl(movie.posterPath, 'w92')" [alt]="movie.title" />
@@ -28,8 +47,12 @@
         </ion-item>
       } @empty {
         <div class="ion-margin">
-          <p>Aucun film pour le moment.</p>
-          <p>Un administrateur doit d'abord importer les films populaires.</p>
+          @if (tabMovies().length === 0) {
+            <p>Aucun film pour le moment.</p>
+            <p>Un administrateur doit d'abord importer les films populaires.</p>
+          } @else {
+            <p>Aucun film ne correspond à la recherche.</p>
+          }
         </div>
       }
     </ion-list>

@@ -6,6 +6,7 @@ import {
   withPreloading,
   PreloadAllModules,
 } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
@@ -19,6 +20,8 @@ bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
+    // nécessaire pour utiliser HttpClient (appels à l'API TMDB)
+    provideHttpClient(),
     provideRouter(
       routes,
       withPreloading(PreloadAllModules),

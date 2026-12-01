@@ -1,5 +1,7 @@
 export const environment = {
   production: true,
+  // clé API TMDB (themoviedb.org → Paramètres → API)
+  tmdbApiKey: 'A_REMPLACER',
   firebaseConfig: {
      apiKey: "AIzaSyCEu5UyIZK1fklRNzWJn9Q_-VjymrhoXZM",
   authDomain: "movie-app-a6449.firebaseapp.com",

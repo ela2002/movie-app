@@ -4,6 +4,14 @@
       <ion-back-button defaultHref="/tabs/movies"></ion-back-button>
     </ion-buttons>
     <ion-title>Détail</ion-title>
+    @if (selectedMovie()) {
+      <ion-buttons slot="end">
+        <!-- cœur plein = dans la playlist, cœur vide = pas encore -->
+        <ion-button (click)="toggleFavorite()" [attr.aria-label]="isFavorite() ? 'Retirer de ma playlist' : 'Ajouter à ma playlist'">
+          <ion-icon slot="icon-only" [name]="isFavorite() ? 'heart' : 'heart-outline'"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 

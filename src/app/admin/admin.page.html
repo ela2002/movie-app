@@ -91,6 +91,43 @@
       </ion-button>
     </form>
 
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Utilisateurs</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- pas de bouton supprimer : un utilisateur est seulement désactivé (demandé dans l'énoncé) -->
+        <ion-list>
+          @for (user of tabUsers(); track user.uid) {
+            <ion-item>
+              <ion-avatar slot="start">
+                <img [src]="user.photo" [alt]="user.prenom" />
+              </ion-avatar>
+              <ion-label>
+                <h2>{{ user.prenom }} {{ user.nom }}</h2>
+                <p>{{ user.email }}</p>
+                @if (user.role === 'admin') {
+                  <ion-badge color="primary">Admin</ion-badge>
+                }
+                @if (user.disabled) {
+                  <ion-badge color="danger">Désactivé</ion-badge>
+                }
+              </ion-label>
+              @if (user.uid !== currentUid) {
+                @if (user.disabled) {
+                  <ion-button slot="end" fill="outline" color="success" (click)="setDisabled(user, false)">Réactiver</ion-button>
+                } @else {
+                  <ion-button slot="end" fill="outline" color="danger" (click)="disableHandler(user)">Désactiver</ion-button>
+                }
+              }
+            </ion-item>
+          } @empty {
+            <p>Chargement…</p>
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
     <!-- mention obligatoire demandée par les conditions d'utilisation de TMDB -->
     <ion-note>
       Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.

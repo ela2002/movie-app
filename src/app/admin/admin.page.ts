@@ -22,14 +22,21 @@ import {
   IonChip,
   IonIcon,
   IonText,
+  IonList,
+  IonItem,
+  IonAvatar,
+  IonBadge,
+  AlertController,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { closeCircle } from 'ionicons/icons';
 import { Tmdb } from '../services/tmdb';
 import { Movies } from '../services/movies';
+import { Users } from '../services/users';
 import { Firebase } from '../services/firebase';
 import { Movie } from '../models/movie.model';
+import { User } from '../models/user.model';
 
 @Component({
   selector: 'app-admin',
@@ -59,6 +66,10 @@ import { Movie } from '../models/movie.model';
     IonChip,
     IonIcon,
     IonText,
+    IonList,
+    IonItem,
+    IonAvatar,
+    IonBadge,
   ],
 })
 export class AdminPage implements OnInit {
@@ -66,6 +77,8 @@ export class AdminPage implements OnInit {
   importing = signal(false);
   saving = signal(false);
   genresList = signal<string[]>([]);
+  tabUsers = signal<User[]>([]);
+  currentUid = '';
 
   // formulaire d'ajout d'un film (Reactive Form, comme add-course du TP2)
   movieForm: FormGroup = new FormGroup({
@@ -81,6 +94,8 @@ export class AdminPage implements OnInit {
 
   private tmdbService = inject(Tmdb);
   private movieService = inject(Movies);
+  private userService = inject(Users);
+  private alertCtrl = inject(AlertController);
   private firebase = inject(Firebase);
   private toastCtrl = inject(ToastController);
 
@@ -93,6 +108,43 @@ export class AdminPage implements OnInit {
     this.tmdbService.getGenres().subscribe((data) => {
       this.genresList.set(data.genres.map((g: any) => g.name));
     });
+    this.loadUsers();
+  }
+
+  async loadUsers() {
+    // l'admin ne doit pas pouvoir se désactiver lui-même (il ne pourrait plus se connecter)
+    this.currentUid = this.userService.getCurrentUid() ?? '';
+    this.tabUsers.set(await this.userService.getUsers());
+  }
+
+  // confirmation avant de désactiver (comme deleteHandler du TP2)
+  async disableHandler(user: User) {
+    const alert = await this.alertCtrl.create({
+      header: 'Confirmation',
+      message: `Êtes-vous sûr de vouloir désactiver ${user.prenom} ${user.nom} ? Il ne pourra plus se connecter.`,
+      buttons: [
+        {
+          text: 'Oui',
+          handler: () => {
+            this.setDisabled(user, true);
+          },
+        },
+        'Non',
+      ],
+    });
+
+    await alert.present();
+  }
+
+  async setDisabled(user: User, disabled: boolean) {
+    try {
+      await this.userService.setDisabled(user.uid, disabled);
+      // on met à jour la liste affichée sans tout recharger
+      this.tabUsers.set(this.tabUsers().map((u) => (u.uid == user.uid ? { ...u, disabled: disabled } : u)));
+      this.presentToast(`${user.prenom} ${user.nom} ${disabled ? 'désactivé' : 'réactivé'}`, 'success');
+    } catch (error) {
+      this.presentToast('Erreur : action réservée à l\'admin', 'danger');
+    }
   }
 
   addActor(event?: Event) {

@@ -49,7 +49,6 @@ import { Movie } from '../models/movie.model';
 })
 export class MoviesPage implements OnInit {
   // signals : la liste arrive après un await, et Angular 22 (OnPush par défaut) ne redessine la page
-  // que quand un signal affiché change
   tabMovies = signal<Movie[]>([]);
   loading = signal(true);
   searchText = signal('');
@@ -57,11 +56,8 @@ export class MoviesPage implements OnInit {
   isAdmin = signal(false); // affiche le bouton Administration
 
   // computed : recalculé automatiquement quand tabMovies change.
-  // Liste des genres sans doublons, triée, pour remplir la liste déroulante
   genres = computed(() => [...new Set(this.tabMovies().flatMap((m) => m.genres))].sort());
 
-  // films affichés = filtrés par titre ET par genre, recalculé à chaque frappe ou changement de genre.
-  // Le filtre se fait sur les films déjà chargés : pas de nouvelle requête Firestore
   filteredMovies = computed(() => {
     let search = this.normalize(this.searchText());
     return this.tabMovies().filter(
@@ -78,19 +74,16 @@ export class MoviesPage implements OnInit {
     addIcons({ settingsOutline });
   }
 
-  // le rôle ne change pas pendant la session : une seule lecture suffit
   async ngOnInit() {
     this.isAdmin.set(await this.authService.isAdmin());
   }
 
-  // appelé à chaque fois qu'on revient sur la page (ex. après un import par l'admin),
-  // contrairement à ngOnInit qui n'est appelé qu'une fois
+  // appelé à chaque fois qu'on revient sur la page 
   async ionViewWillEnter() {
     this.tabMovies.set(await this.movieService.getMovies());
     this.loading.set(false);
   }
 
-  // minuscules + sans accents : "Etoile" trouve "Étoile"
   private normalize(text: string) {
     return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }

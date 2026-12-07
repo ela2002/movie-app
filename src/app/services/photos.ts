@@ -11,9 +11,6 @@ export class Photos {
     return await this.resizeToBase64(photo.webPath!);
   }
 
-  // pas de Firebase Storage : la photo est stockée en texte (base64) dans Firestore.
-  // On la réduit à 300 px de large car un document Firestore ne peut pas dépasser 1 Mo
-  // (et dans le navigateur, targetWidth est ignoré)
   private resizeToBase64(webPath: string): Promise<string> {
     return new Promise((resolve) => {
       let img = new Image();

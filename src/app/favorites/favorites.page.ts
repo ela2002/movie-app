@@ -50,9 +50,6 @@ export class FavoritesPage {
   }
 
   async removeFavorite(event: Event, movie: Movie) {
-    // le bouton est dans un ion-item avec routerLink, qu'Ionic transforme en lien <a href>.
-    // preventDefault : empêche de suivre le lien ; stopPropagation : le clic ne remonte pas à l'item.
-    // Sans ces 2 lignes, le clic ouvrirait aussi le détail du film
     event.preventDefault();
     event.stopPropagation();
     await this.favoriteService.removeFavorite(movie.id);

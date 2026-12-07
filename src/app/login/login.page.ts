@@ -53,7 +53,6 @@ export class LoginPage {
       if (error.message == 'disabled') {
         this.toast.show('Compte désactivé', 'danger');
       } else {
-        // Firebase renvoie la même erreur pour un email inconnu ou un mauvais mot de passe
         this.toast.show('Email ou mot de passe incorrect', 'danger');
       }
     }

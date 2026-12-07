@@ -11,12 +11,9 @@ export class Auth {
   private router = inject(Router);
 
   async register(email: string, password: string, nom: string, prenom: string, age: number, photo: string) {
-    // 1. création du compte (email / mot de passe) dans Firebase Authentication
     let credential = await createUserWithEmailAndPassword(this.firebase.auth, email, password);
     let uid = credential.user.uid;
 
-    // 2. création du profil dans Firestore, avec l'uid comme id du document.
-    // role 'user' et disabled false sont obligatoires d'après firestore.rules
     let user = new User(uid, nom, prenom, age, email, photo, 'user', false, []);
     // Firestore n'accepte que des objets simples, pas une instance de classe → on la copie avec { ... }
     await setDoc(doc(this.firebase.db, 'users', uid), { ...user });
@@ -33,20 +30,16 @@ export class Auth {
     }
   }
 
-  // utilisé par le bouton de déconnexion des 3 onglets : on le met ici pour ne pas répéter le code
   async logout() {
     await signOut(this.firebase.auth);
     this.router.navigateByUrl('/login');
   }
 
   async isLoggedIn() {
-    // au démarrage de l'app, Firebase met un instant à retrouver la session sauvegardée :
-    // sans cette attente, currentUser serait null alors que l'utilisateur est connecté
     await this.firebase.auth.authStateReady();
     return this.firebase.auth.currentUser != null;
   }
 
-  // uid de l'utilisateur connecté (les pages et services qui en ont besoin passent tous par ici)
   getUid() {
     return this.firebase.auth.currentUser!.uid;
   }
@@ -55,7 +48,6 @@ export class Auth {
     if (!(await this.isLoggedIn())) {
       return false;
     }
-    // le rôle est dans le document Firestore de l'utilisateur (mis à la main dans la console)
     let snapshot = await getDoc(doc(this.firebase.db, 'users', this.getUid()));
     return snapshot.data()?.['role'] == 'admin';
   }

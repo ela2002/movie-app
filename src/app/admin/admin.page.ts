@@ -236,7 +236,6 @@ export class AdminPage implements OnInit {
           ),
       );
     // allSettled : on essaie d'enregistrer tous les films, même si certains sont refusés
-    // (firestore.rules refuse l'écriture si l'utilisateur n'est pas admin)
     let results = await Promise.allSettled(movies.map((m) => this.movieService.addMovie(m)));
     let errors = results.filter((r) => r.status == 'rejected').length;
     this.importing.set(false);

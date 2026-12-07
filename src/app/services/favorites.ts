@@ -31,8 +31,6 @@ export class Favorites {
 
   async getFavoriteMovies() {
     let ids = await this.getFavoriteIds();
-    // 1 seule lecture de la collection "movies" (au lieu d'une lecture par film favori),
-    // puis on garde les favoris. Un film supprimé de la base n'est simplement pas trouvé
     let movies = await this.movieService.getMovies();
     return movies.filter((m) => ids.includes(m.id));
   }

@@ -10,7 +10,6 @@ import { filmOutline, heartOutline, peopleOutline } from 'ionicons/icons';
 })
 export class TabsPage {
   constructor() {
-    // en standalone, chaque icône utilisée doit être enregistrée
     addIcons({ filmOutline, heartOutline, peopleOutline });
   }
 }

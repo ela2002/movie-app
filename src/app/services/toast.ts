@@ -1,8 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 
-// petit message en bas de l'écran, écrit une seule fois pour toutes les pages :
-// this.toast.show('Film ajouté', 'success')
 @Service()
 export class Toast {
   private toastCtrl = inject(ToastController);

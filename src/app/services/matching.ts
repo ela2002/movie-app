@@ -5,13 +5,12 @@ import { Auth } from './auth';
 import { Movie } from '../models/movie.model';
 import { Match } from '../models/match.model';
 
-// score = 0.25·S_films + 0.30·S_genres + 0.25·S_acteurs + 0.20·S_années (chaque S entre 0 et 1)
-// Les genres pèsent le plus : deux personnes peuvent aimer les mêmes genres sans avoir vu les mêmes films
+
 const WEIGHT_FILMS = 0.25;
 const WEIGHT_GENRES = 0.3;
 const WEIGHT_ACTORS = 0.25;
 const WEIGHT_YEARS = 0.2;
-// seuil de l'énoncé : le taux de correspondance doit DÉPASSER 75 % (strictement supérieur)
+
 export const MIN_SCORE = 0.75;
 
 @Service()
@@ -20,12 +19,6 @@ export class Matching {
   private movieService = inject(Movies);
   private authService = inject(Auth);
 
-  // coefficient de recouvrement : éléments communs / taille de la PLUS PETITE liste (sans doublons).
-  // « Quelle part de mes goûts se retrouve chez l'autre ? » : 2 films favoris tous les deux présents
-  // dans une playlist de 18 films → 2/2 = 1.
-  // On l'a préféré à Jaccard (communs / total) qui pénalise les playlists de tailles différentes :
-  // avec Jaccard, le même exemple donne 2/18 = 0.11 et presque personne ne dépassait 75 %.
-  // Limite : quelqu'un qui met presque tous les films en favoris « contient » les goûts de tout le monde.
   overlap(a: string[], b: string[]) {
     let setA = new Set(a);
     let setB = new Set(b);
@@ -49,7 +42,6 @@ export class Matching {
   }
 
   // similarité cosinus : compare les « proportions » de genres, pas le nombre de films.
-  // Quelqu'un qui a 2 films d'action et 1 drame ressemble à 100 % à quelqu'un qui en a 4 et 2
   cosine(freqA: { [genre: string]: number }, freqB: { [genre: string]: number }) {
     let dot = 0;
     for (let genre in freqA) {
@@ -64,7 +56,6 @@ export class Matching {
   }
 
   // années : 1 − écart entre les moyennes / 50, jamais en dessous de 0.
-  // Ex. moyennes 2000 et 2010 → 1 − 10/50 = 0.8 ; 50 ans d'écart ou plus → 0
   yearSimilarity(yearsA: number[], yearsB: number[]) {
     if (yearsA.length == 0 || yearsB.length == 0) {
       return 0;
